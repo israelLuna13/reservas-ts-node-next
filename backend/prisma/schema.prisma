@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  name         String
+  passwordHash String        @map("password_hash")
+  role         Role          @default(USER)
+  isActive     Boolean       @default(true) @map("is_active")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  reservations Reservation[]
+
+  @@map("users")
+}
+
+model Resource {
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String
+  capacity     Int
+  isActive     Boolean       @default(true) @map("is_active")
+  reservations Reservation[]
+
+  @@map("resources")
+}
+
+model Reservation {
+  id         Int               @id @default(autoincrement())
+  userId     Int               @map("user_id")
+  resourceId Int               @map("resource_id")
+  startsAt   DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt     DateTime          @map("ends_at") @db.Timestamptz(3)
+  status     ReservationStatus @default(PENDING)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  resource   Resource          @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  @@map("reservations")
+}
