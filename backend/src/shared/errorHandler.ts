@@ -20,6 +20,7 @@ export const errorHandler = (
     res.status(400).json(fail("Invalid Json"));
     return;
   }
+
   console.error(err);
   res.status(500).json(fail("Internal server error"));
 };

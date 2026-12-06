@@ -1,10 +1,12 @@
 import express from 'express'
-import routes from'./modules/resource.routes'
+import routesResource from'./modules/resorces.module/resource.routes'
+import authRoutes from "./modules/auth/auth.routes"
 import { errorHandler, notFoundHandler } from './shared/errorHandler';
 const app = express();
 
 app.use(express.json())
-app.use('/api',routes)
+app.use('/api/resources',routesResource)
+app.use('/api/auth',authRoutes)
 app.use(notFoundHandler);
 app.use(errorHandler);
 

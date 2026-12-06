@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import {  ok } from "../shared";
+import {  ok } from "../../shared";
 import { ResourceService } from "./resource.service";
 import { CreateResourceDto } from "./resource.schema";
 export class ResourceController {
@@ -12,6 +12,11 @@ export class ResourceController {
       next(err);// express toma el error, busca el middleware de errores (middleware de 4 parametros)
     }
   };
+
+  getById= async(req:Request<{id:string}>,res:Response)=>{
+    const resource = await this.service.getById(Number(req.params.id))
+    res.status(200).json(ok("Resource retrieved suceccfully", resource))
+  }
 
   create = async (req: Request<{}, unknown, CreateResourceDto>, res: Response, next: NextFunction) => {
     try {
