@@ -17,19 +17,18 @@ export const generateJWT =(payload:UserPayload)=>{
 }
 
 export const verifyJWT = (token: string): UserPayload => {
+  let decoded;
   try {
-    console.log(token);
-    
-    const decoded = jwt.verify(token, config.JWT_SECRET, {
+     decoded = jwt.verify(token, config.JWT_SECRET, {
       algorithms: ["HS256"],
-    });    
-
-    if(typeof decoded === 'object' && decoded.sub && decoded.role){
-        return {sub:decoded.sub,role:decoded.role}
-    }
-    throw new UnauthorizedError("Invalid or expired token") 
+    });   
   } catch(error) {
-    //console.log(error);
     throw new UnauthorizedError("Invalid or expired token");
   }
+
+   if(typeof decoded === 'string' || !decoded.sub ||!decoded.role){
+        throw new UnauthorizedError("Invalid or expired token");
+    }
+
+    return {sub:decoded.sub, role:decoded.role as Role}
 };

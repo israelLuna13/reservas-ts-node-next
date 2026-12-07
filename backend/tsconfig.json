@@ -12,8 +12,12 @@
         "declaration": true,                  // Genera archivos `.d.ts` con definiciones de tipos para el código compilado.
         // "experimentalDecorators": true,       // Habilita el uso de decoradores (útil para TypeORM, NestJS, etc.).
         // "emitDecoratorMetadata": true         // Genera metadatos de tipo para los decoradores (necesario en NestJS, TypeORM).
-        "skipLibCheck": true
+        "skipLibCheck": true,
+
     },
+    "ts-node": {
+    "files": true
+  },
     "include": ["src/**/*.ts"]                // Especifica los archivos a incluir en la compilación (todos los .ts dentro de src).
     ,"exclude": ["src/**/*.test.ts"]
 }

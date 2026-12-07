@@ -27,4 +27,7 @@ export class AuthController{
         res.status(200).json(ok("token correcto",response))
 
     }
+    me = async (req: Request, res: Response) => {
+  res.status(200).json(ok("Current user", req.user));
+};
 }
