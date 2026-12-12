@@ -1,10 +1,17 @@
 import { Request, Response, NextFunction } from "express";
-import { AuthRepository } from "../modules/auth/auth.repository";
 import { UnauthorizedError } from "./AppError";
 import { verifyJWT } from "./jwt";
+import { Role } from "@prisma/client";
 
-const repo = new AuthRepository();
-export const authenticate = async (
+ type AuthUser = {
+  id: number;
+  name: string;
+  email: string;
+  isActive: boolean;
+  role: Role;
+  createdAt: Date;
+};
+export const createAuthenticate =(repo: { findById(id: number): Promise<AuthUser | null> }) => async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -13,13 +20,9 @@ export const authenticate = async (
 
   if (!bearer?.startsWith("Bearer "))
     throw new UnauthorizedError("Not authorized");
-  if (!bearer) {
-    throw new UnauthorizedError("Not authorized");
-  }
+  
   const token = bearer.split(" ")[1];
   const payload = verifyJWT(token);
-
-  console.log(payload);
 
   const user = await repo.findById(Number(payload.sub));
 

@@ -41,7 +41,7 @@ export class AuthService {
       throw new ForbiddenError("Inactive user");
     }
 
-    const token = generateJWT({ sub: String(user.id), role: user.role });
+    const token = generateJWT({ sub: String(user.id) });
 
     return {
       user: {

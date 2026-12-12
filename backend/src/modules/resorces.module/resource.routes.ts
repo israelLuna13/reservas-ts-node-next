@@ -1,21 +1,18 @@
 import express from "express";
-
 import { validate } from "../../shared/validate";
-import { ResourceRepository } from "./resource.repository";
-import { ResourceService } from "./resource.service";
-import { ResourceController } from "./resource.controller";
 import { createResourceSchema, idParamsSchema } from "./resource.schema";
+import { requireRole } from "../../shared/validateRole";
 
-const route = express.Router();
-const repo = new ResourceRepository();
-const service = new ResourceService(repo);
-const controller = new ResourceController(service);
-
-route.get("/", controller.getAll);
-route.get("/:id", validate(idParamsSchema,"params"),controller.getById);
+import { resourceController, authenticate } from "../../container";
+import { Role } from "@prisma/client";
+const route = express.Router()
+route.get("/", resourceController.getAll);
+route.get("/:id", validate(idParamsSchema,"params"),resourceController.getById);
 route.post(
   "/",
+  authenticate,
+  requireRole(Role.ADMIN),
   validate(createResourceSchema),
-  controller.create,
+  resourceController.create,
 );
 export default route;

@@ -19,15 +19,15 @@ export class AuthController{
 
     }
 
-    testToken = async(req: Request, res: Response, next: NextFunction)=>{
-        const {token} = req.body
-        const response =   verifyJWT(token)
-        console.log(response);
+//     testToken = async(req: Request, res: Response, next: NextFunction)=>{
+//         const {token} = req.body
+//         const response =   verifyJWT(token)
+//         console.log(response);
         
-        res.status(200).json(ok("token correcto",response))
+//         res.status(200).json(ok("token correcto",response))
 
-    }
-    me = async (req: Request, res: Response) => {
-  res.status(200).json(ok("Current user", req.user));
-};
+//     }
+//     me = async (req: Request, res: Response) => {
+//   res.status(200).json(ok("Current user", req.user));
+// };
 }
