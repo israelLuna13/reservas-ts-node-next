@@ -31,10 +31,12 @@ export const verifyJWT = (token: string): UserPayload => {
       }
 
   } catch(error) {
+    
     throw new UnauthorizedError("Invalid or expired token");
   }
 
-   if(typeof decoded === 'string' || !decoded.sub ||!decoded.role){
+   if(typeof decoded === 'string' || !decoded.sub){
+    
         throw new UnauthorizedError("Invalid or expired token");
     }
 

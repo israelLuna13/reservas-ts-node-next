@@ -18,8 +18,11 @@ export const createAuthenticate =(repo: { findById(id: number): Promise<AuthUser
 ) => {
   const bearer = req.headers.authorization;
 
-  if (!bearer?.startsWith("Bearer "))
-    throw new UnauthorizedError("Not authorized");
+  if (!bearer?.startsWith("Bearer ")){
+      throw new UnauthorizedError("Not authorized");
+
+
+  }
   
   const token = bearer.split(" ")[1];
   const payload = verifyJWT(token);
@@ -27,6 +30,7 @@ export const createAuthenticate =(repo: { findById(id: number): Promise<AuthUser
   const user = await repo.findById(Number(payload.sub));
 
   if (!user || !user.isActive) {
+    
     throw new UnauthorizedError("Not authorized");
   }
   req.user = user;
