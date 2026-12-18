@@ -20,9 +20,9 @@ async function main() {
   const token = json.data.token
   
   const body ={
-  "resourceId": 1,
- "startsAt": "2027-03-23T10:00:00.000Z",
-"endsAt":   "2027-03-23T12:00:00.000Z",
+  "resourceId": 10,
+ "startsAt": "2027-05-05T10:00:00.000Z",
+"endsAt":   "2027-05-09T12:00:00.000Z",
 }
 
 const results = await Promise.all(
@@ -38,6 +38,10 @@ const results = await Promise.all(
   }),
   ),
 );
+const first = results[0]
+
+console.log(first.status, await first.clone().json());
+
   const resumen = results.map(r => r.status)
 
   console.log(resumen)

@@ -14,6 +14,6 @@ export class ReservationController {
     
     if (!req.user) throw new UnauthorizedError();
     const response = await this.service.create(req.user.id, req.body);
-    res.status(201).json(ok("Resource created successfully", response));
+    res.status(201).json(ok("Reservation created successfully", response));
   };
 }
