@@ -21,12 +21,12 @@ async function main() {
   
   const body ={
   "resourceId": 10,
- "startsAt": "2027-05-05T10:00:00.000Z",
-"endsAt":   "2027-05-09T12:00:00.000Z",
+ "startsAt": "2027-06-05T10:00:00.000Z",
+"endsAt":   "2027-06-09T12:00:00.000Z",
 }
 
 const results = await Promise.all(
-  Array.from({ length: 10 }, () =>
+  Array.from({ length: 50 }, () =>
     fetch(`${BASE}/reservations`, {
       method: "POST",
       headers: 

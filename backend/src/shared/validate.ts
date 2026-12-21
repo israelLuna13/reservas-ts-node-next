@@ -25,3 +25,5 @@ export const validate =
    
     next();
   };
+
+  export const getQuery = <T>(res: Response): T => res.locals.query as T;
