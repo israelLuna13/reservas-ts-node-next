@@ -1,7 +1,7 @@
 import { ReservationRepository } from "./reservation.repository";
-import { CreateReservationDto, ListReservationsQueryDto } from "./reservation.schema";
-import { BadRequestError, ConflictError } from "../../shared/AppError";
-import { Prisma, Role } from "@prisma/client";
+import { CancelParams, CreateReservationDto, ListReservationsQueryDto } from "./reservation.schema";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../shared/AppError";
+import { Prisma, ReservationStatus, Role } from "@prisma/client";
 
 export class ReservationsService {
   constructor(private repo: ReservationRepository, private now: ()=> Date =()=> new Date()) {}
@@ -11,7 +11,7 @@ export class ReservationsService {
     const reservation= await this.repo.createIfFree(userId,dto)
 
     if (!reservation) throw new ConflictError("The resource is already booked for that time range");
-        return reservation;
+    return reservation;
   }
 
   async getByRol(userId:number, role:Role){
@@ -34,5 +34,21 @@ async list(user: { id: number; role: Role }, query: ListReservationsQueryDto) {
   const [items, total] = await Promise.all([ this.repo.findMany(where,skip,query.limit), this.repo.count(where) ])
 
   return { items, meta: { total, page:query.page, limit:query.limit, totalPages: Math.ceil(total / query.limit) } }
+}
+
+async cancel(id:number, user:{id:number,role:Role}){
+  const reservation = await this.repo.getById(id)
+  if(!reservation) throw new NotFoundError("Reservation not found")
+
+  if(user.role !== Role.ADMIN && reservation.userId !== user.id ) throw new ForbiddenError("You cannot cancel this reservation")
+
+    if(reservation.startsAt <= this.now()) throw new BadRequestError("Cannot cancel a reservation that has already started")
+    if(reservation.status === ReservationStatus.CANCELLED) throw new ConflictError("The reservation was already cancelled.")
+      const count =  await this.repo.cancel(id)
+      if(count === 0) throw new ConflictError("The reservation was already cancelled")
+
+
+      return {...reservation,status:ReservationStatus.CANCELLED}
+
 }
 }

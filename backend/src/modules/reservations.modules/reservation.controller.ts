@@ -1,7 +1,7 @@
 import { Request,Response } from "express"; 
 import { ReservationsService } from "./reservations.service";
-import { CreateReservationDto, ListReservationsQueryDto, listReservationsQuerySchema } from "./reservation.schema";
-import { UnauthorizedError } from "../../shared/AppError";
+import { CancelParams, CreateReservationDto, ListReservationsQueryDto, listReservationsQuerySchema } from "./reservation.schema";
+import { ConflictError, NoContent, UnauthorizedError } from "../../shared/AppError";
 import { ok } from "../../shared";
 import { getQuery } from "../../shared/validate";
 
@@ -33,13 +33,16 @@ export class ReservationController {
        if (!req.user) throw new UnauthorizedError();
        const query = getQuery<ListReservationsQueryDto>(res)
       const { id,role} = req.user
-      console.log(query);
-      console.log(id,role);
-      
-      
       const response = await this.service.list({id,role},query)
       res.status(200).json(ok("Data retrieved successfully",response))
 
     }
 
+    cancelled=async(req: Request,
+    res: Response)=>{
+     if (!req.user) throw new UnauthorizedError();
+     const id = Number(req.params.id)
+     const reservation = await this.service.cancel(id,req.user)
+      res.status(200).json(ok("The reservation were cancelled",reservation))
+    }
 }

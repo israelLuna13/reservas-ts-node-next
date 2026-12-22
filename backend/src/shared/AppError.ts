@@ -33,6 +33,13 @@ export class ConflictError extends AppError {
   }
 }
 
+ export class NoContent extends AppError {
+  constructor(message = "No Content/Idempotencia") {
+    super(204, message);
+  }
+}
+
+
 export class ForbiddenError extends AppError {
   constructor(message = "Access denegate") {
     super(403, message);

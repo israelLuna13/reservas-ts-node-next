@@ -35,5 +35,10 @@ export const listReservationsQuerySchema = z
      } 
 })
 
+export const cancelParamsSchema = z
+  .object({
+    id: z.coerce.number().int().positive(),
+  })
 export type CreateReservationDto = z.infer<typeof createReservationSchema>
 export type ListReservationsQueryDto = z.infer<typeof listReservationsQuerySchema>
+export type CancelParams=z.infer<typeof cancelParamsSchema>

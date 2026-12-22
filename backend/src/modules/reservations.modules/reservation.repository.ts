@@ -1,6 +1,6 @@
 import { Prisma, ReservationStatus } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
-import { CreateReservationDto } from "./reservation.schema";
+import { CancelParams, CreateReservationDto } from "./reservation.schema";
 import { ConflictError, NotFoundError } from "../../shared/AppError";
 function isOverlapViolation(err: unknown): boolean {
   return (
@@ -19,6 +19,10 @@ export class ReservationRepository {
         userId
       }
     })
+  }
+
+  getById(reservationId:number){
+    return prisma.reservation.findUnique({where:{id:reservationId}})
   }
 
 
@@ -75,4 +79,16 @@ count(where: Prisma.ReservationWhereInput) {
       throw err;
     }
   }
+
+   async cancel(id:number){
+    const {count} = await prisma.reservation.updateMany({
+      where:{
+        id,
+        status:{not:ReservationStatus.CANCELLED}
+      },
+      data:{status:ReservationStatus.CANCELLED}
+    })
+      return count
+  }
+
 }
