@@ -60,4 +60,6 @@ model Reservation {
   resource   Resource          @relation(fields: [resourceId], references: [id], onDelete: Restrict)
 
   @@map("reservations")
+  @@index([userId, startsAt(sort: Desc), id(sort: Desc)], map: "reservations_user_starts_idx")
+  @@index([resourceId, startsAt], map: "reservations_resource_starts_idx")
 }
